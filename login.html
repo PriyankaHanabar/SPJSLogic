@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogic – Astronomy Explorer | Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(ellipse at 10% 20%, rgba(0,200,220,.35), transparent 45%),
+        radial-gradient(ellipse at 90% 80%, rgba(255,160,60,.25), transparent 40%),
+        radial-gradient(ellipse at 50% 50%, #0b1f5c, #040b24 80%);
+      overflow-x: hidden;
+    }
+    /* twinkling stars */
+    .stars, .stars::after {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 120px 90px, #9fe9ff, transparent),
+        radial-gradient(2px 2px at 220px 160px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 320px 60px, #ffd98a, transparent),
+        radial-gradient(1px 1px at 60px 200px, #fff, transparent);
+      background-size: 350px 250px;
+      animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    .stars::after { background-size: 270px 310px; animation-duration: 6s; opacity: .7; }
+    @keyframes twinkle { from { opacity: .4; } to { opacity: 1; } }
+
+    /* planets */
+    .planet { position: fixed; border-radius: 50%; z-index: 0; }
+    .planet.p1 { width: 90px; height: 90px; top: 5%; left: 4%;
+      background: radial-gradient(circle at 30% 30%, #7ff0d0, #1b6fa8 60%, #06223f); box-shadow: 0 0 25px #2bd; }
+    .planet.p2 { width: 70px; height: 70px; bottom: 4%; right: 5%;
+      background: radial-gradient(circle at 30% 30%, #9ff, #1c6bd0 60%, #06223f); box-shadow: 0 0 25px #39f; }
+
+    .wrapper { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 12px; }
+
+    .login-card {
+      position: relative; width: 100%; max-width: 460px; padding: 70px 32px 28px;
+      background: rgba(10, 30, 70, .45);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(90, 210, 255, .55);
+      border-radius: 36px;
+      box-shadow: 0 0 40px rgba(40,180,255,.35), inset 0 0 30px rgba(80,200,255,.12);
+    }
+
+    .back-btn {
+      position: absolute; top: 18px; left: 18px;
+      color: #fff; text-decoration: none; font-weight: 600;
+      padding: 6px 16px; border-radius: 30px;
+      border: 1.5px solid rgba(90,210,255,.6); background: rgba(40,140,200,.25);
+    }
+    .back-btn:hover { color: #7fe9ff; }
+
+    /* saturn */
+    .saturn {
+      position: absolute; top: 14px; right: 18px; width: 70px; height: 70px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffd9a0, #c8742e 60%, #5a2a0d);
+      box-shadow: 0 0 20px rgba(255,150,50,.6);
+    }
+    .saturn::after {
+      content: ""; position: absolute; left: -30%; right: -30%; top: 38%; height: 24%;
+      border: 3px solid #ffb560; border-radius: 50%; transform: rotate(-18deg);
+      box-shadow: 0 0 12px #ff9a3c;
+    }
+    .astronaut { position: absolute; right: -14px; top: 150px; font-size: 64px; animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 10px rgba(255,255,255,.4)); }
+    @keyframes float { 50% { transform: translateY(-12px) rotate(6deg); } }
+
+    .brand { font-size: 2.6rem; font-weight: 800; letter-spacing: 1px; line-height: 1; }
+    .brand span { background: linear-gradient(90deg, #5fe08a, #29b6f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .logo-s { font-size: 3rem; font-weight: 900; background: linear-gradient(135deg, #7ff, #29f); -webkit-background-clip: text; background-clip: text; color: transparent; font-style: italic; }
+    .subtitle { display: flex; align-items: center; gap: 10px; color: #dff; font-weight: 500; }
+    .subtitle::before, .subtitle::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(120,220,255,.7)); }
+    .subtitle::after { transform: scaleX(-1); }
+
+    h2 { font-weight: 800; font-size: 2.3rem; text-shadow: 0 0 14px rgba(120,220,255,.5); }
+    .hl { color: #29d8ff; font-weight: 600; }
+
+    .input-glass { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px;
+      border-radius: 40px; border: 1.5px solid rgba(90,210,255,.5); background: rgba(5,20,55,.6); }
+    .input-glass .ico { flex: 0 0 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+      background: radial-gradient(circle, #2a7fb0, #0d3a66); border: 1.5px solid rgba(130,225,255,.7); font-size: 1.3rem; }
+    .input-glass input { flex: 1; background: transparent; border: 0; outline: 0; color: #fff; font-size: 1.05rem; min-width: 0; }
+    .input-glass input::placeholder { color: #7fb4e0; }
+    .input-glass:focus-within { box-shadow: 0 0 18px rgba(41,216,255,.6); }
+    .toggle-pw { background: none; border: 0; color: #fff; font-size: 1.3rem; }
+
+    .forgot { color: #cdeeff; text-decoration: none; font-size: .9rem; }
+    .forgot:hover { color: #29d8ff; }
+
+    .btn-login {
+      width: 100%; display: flex; align-items: center; justify-content: center; position: relative;
+      padding: 14px; font-size: 1.5rem; font-weight: 700; color: #fff; border-radius: 40px;
+      border: 1.5px solid rgba(120,230,255,.8);
+      background: linear-gradient(180deg, #14909f, #0a3e66);
+      box-shadow: 0 0 25px rgba(41,216,255,.5);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-login:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 0 35px rgba(41,216,255,.85); }
+    .btn-login .arrow { position: absolute; right: 10px; width: 46px; height: 46px; border-radius: 50%; background: #e8fbff; color: #0aa; display: grid; place-items: center; font-size: 1.4rem; }
+
+    .divider { display: flex; align-items: center; gap: 12px; color: #dff; font-size: .95rem; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: rgba(120,220,255,.5); }
+
+    .btn-google { width: 100%; padding: 10px; border-radius: 30px; color: #fff; font-weight: 600;
+      border: 1.5px solid rgba(90,210,255,.5); background: rgba(5,20,55,.6); }
+    .btn-google:hover { background: rgba(30,90,150,.5); color: #fff; }
+
+    .signup a { color: #29d8ff; font-weight: 700; text-decoration: none; }
+    .footer-note { text-align: center; font-size: .85rem; color: #bfe3ff; }
+    .footer-note small { color: #8fc2ee; }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 70px 20px 24px; border-radius: 28px; }
+      .brand { font-size: 2rem; } h2 { font-size: 1.8rem; }
+      .astronaut { font-size: 48px; right: -6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="planet p1"></div>
+  <div class="planet p2"></div>
+
+  <div class="wrapper">
+    <div class="login-card">
+      <a href="#" class="back-btn"><i class="bi bi-arrow-left-circle me-1"></i>Back</a>
+      <div class="saturn"></div>
+      <div class="astronaut">🧑‍🚀</div>
+
+      <div class="text-center mb-3">
+        <div class="logo-s">S</div>
+        <div class="brand">SPJS<span>Logic</span></div>
+        <div class="subtitle mt-2">Astronomy Explorer</div>
+      </div>
+
+      <div class="text-center mb-4">
+        <h2 class="mb-1">Welcome Back</h2>
+        <p class="mb-0">Log in to explore the <span class="hl">universe</span></p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="input-glass mb-3">
+          <span class="ico"><i class="bi bi-envelope"></i></span>
+          <input type="email" id="email" placeholder="Email Address" required autocomplete="email">
+        </div>
+
+        <div class="input-glass mb-2">
+          <span class="ico"><i class="bi bi-lock-fill"></i></span>
+          <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password"><i class="bi bi-eye"></i></button>
+        </div>
+
+        <div class="text-end mb-3"><a href="#" class="forgot">Forgot Password?</a></div>
+
+        <button type="submit" class="btn btn-login">Login <span class="arrow"><i class="bi bi-arrow-right"></i></span></button>
+        <div id="msg" class="text-center mt-2 small"></div>
+      </form>
+
+      <div class="divider my-3">Or continue with</div>
+
+      <button class="btn btn-google mb-3" type="button">
+        <i class="bi bi-google me-2" style="color:#ea4335"></i>Continue with Google
+      </button>
+
+      <p class="text-center signup mb-3">Don't have an account? <a href="#">Sign Up</a></p>
+
+      <div class="footer-note">
+        <div>✦ SPJSLogic • Astronomy Explorer ✦</div>
+        <small>Made for stargazers, dreamers &amp; explorers</small>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const pw = document.getElementById('password');
+    document.getElementById('togglePw').addEventListener('click', function () {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      this.innerHTML = show ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const msg = document.getElementById('msg');
+      if (!/^\S+@\S+\.\S+$/.test(email) || pw.value.length < 6) {
+        msg.style.color = '#ff8a8a';
+        msg.textContent = 'Enter a valid email and a password of at least 6 characters.';
+        return;
+      }
+      msg.style.color = '#7fe9ff';
+      msg.textContent = 'Launching... 🚀 (connect your backend here)';
+    });
+  </script>
+</body>
+</html>
