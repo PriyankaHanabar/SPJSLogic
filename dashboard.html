@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogic – Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #150a46;
+      --purple: #5a1fd6;
+      --violet: #8a3ff0;
+      --cyan: #22c4ee;
+      --lavender: #dedcfb;
+    }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      min-height: 100vh;
+      color: #1c0f66;
+      background:
+        radial-gradient(circle at 90% 5%, rgba(255,255,255,.7), transparent 25%),
+        linear-gradient(180deg, #dedcfb, #d2cff8);
+    }
+    .page { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      position: relative; overflow: hidden; border-radius: 22px; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      background:
+        radial-gradient(circle at 60% 50%, rgba(120,90,255,.45), transparent 45%),
+        linear-gradient(90deg, #170a52, #2a1290 55%, #1a0b5e);
+      border: 2px solid #3a22a8; box-shadow: 0 6px 18px rgba(50,25,150,.35);
+    }
+    .topbar::before {
+      content: "✦        ✦     ✧          ✦        ✧"; position: absolute; left: 30%; top: 20%;
+      color: #ffd84d; letter-spacing: 40px; font-size: 1.2rem; opacity: .8; pointer-events: none; white-space: nowrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; text-decoration: none; }
+    .brand-icon {
+      width: 62px; height: 62px; display: grid; place-items: center; font-size: 2.3rem; font-weight: 900; font-style: italic; color: #fff;
+      border-radius: 50%; background: linear-gradient(135deg, #b25cff, #5a3cf0);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.25), 0 0 18px rgba(170,110,255,.8);
+    }
+    .brand-text { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1; }
+    .brand-text span { color: #35d0f5; }
+    .avatar {
+      position: relative; z-index: 1; width: 64px; height: 64px; border-radius: 50%; background: #fff;
+      display: grid; place-items: center; font-size: 2.2rem; color: #6a2ee8; border: 0; cursor: pointer;
+      box-shadow: 0 0 14px rgba(255,255,255,.5);
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative; overflow: hidden; margin-top: 12px; min-height: 270px; border-radius: 22px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      border: 2px solid #3a22a8; box-shadow: 0 6px 18px rgba(50,25,150,.3);
+      background:
+        radial-gradient(circle at 20% 30%, rgba(120,200,255,.7), transparent 40%),
+        radial-gradient(circle at 80% 20%, rgba(150,110,255,.7), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(255,120,220,.6), transparent 45%),
+        linear-gradient(135deg, #5aa8f5, #7a5cf0 55%, #5b2fd0);
+    }
+    .hero h1 { font-size: 3.4rem; font-weight: 800; color: #120a50; margin: 0; text-shadow: 0 2px 0 rgba(255,255,255,.4); }
+    .hero h1 .grad {
+      background: linear-gradient(90deg, #ff8be0, #a855f7, #22c4ee);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { font-size: 1.6rem; font-weight: 500; color: #120a50; margin: 6px 0 0; }
+    .hero-swoosh { width: 360px; max-width: 70%; height: 4px; margin-top: 14px; border-radius: 4px; background: linear-gradient(90deg, transparent, #3a1fc8, #fff, transparent); }
+    .telescope { position: absolute; left: 4%; bottom: 14px; font-size: 7rem; filter: drop-shadow(0 0 12px rgba(40,20,150,.6)); }
+    .planet {
+      position: absolute; right: 5%; top: 30%; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e7c6ff, #9a5ce0 55%, #3d1fa0);
+    }
+    .planet::after {
+      content: ""; position: absolute; left: -40%; right: -40%; top: 38%; height: 28%;
+      border: 4px solid #fff; border-radius: 50%; transform: rotate(-20deg);
+    }
+    .cloud { position: absolute; bottom: -30px; width: 240px; height: 100px; border-radius: 50%; background: radial-gradient(ellipse, #ff9be8, rgba(255,155,232,0) 70%); }
+    .cloud.l { left: -40px; } .cloud.r { right: -40px; }
+    .spark { position: absolute; color: #ffd84d; font-size: 1.8rem; text-shadow: 0 0 8px rgba(255,216,77,.8); }
+
+    /* ---------- Upcoming events ---------- */
+    .events-card {
+      position: relative; margin-top: 18px; padding-top: 0; border-radius: 28px;
+      border: 2px solid #3a22a8; background: #ece9ff; box-shadow: 0 6px 18px rgba(50,25,150,.25);
+    }
+    .events-head {
+      display: inline-flex; align-items: center; gap: 14px; padding: 14px 40px 14px 22px; margin: -2px 0 0 -2px;
+      border-radius: 28px 40px 40px 0; color: #fff; font-size: 1.7rem; font-weight: 700;
+      background: linear-gradient(90deg, #4a1fd0, #8a3ff0);
+    }
+    .events-head i { font-size: 2rem; }
+    .btn-explore {
+      position: absolute; top: 14px; right: 18px; color: #fff; font-weight: 600; font-size: 1.15rem;
+      padding: 10px 26px; border-radius: 40px; border: 2px solid #2a15a0;
+      background: linear-gradient(90deg, #8a2be2, #2c7bff 70%, #22c4ee);
+      box-shadow: 0 4px 14px rgba(60,40,200,.45); transition: transform .2s;
+    }
+    .btn-explore:hover { color: #fff; transform: translateY(-2px); }
+
+    .event-body {
+      display: flex; align-items: center; gap: 36px; flex-wrap: wrap;
+      margin: 0; padding: 16px 20px; background: #f4f2ff; border-radius: 0 0 26px 26px;
+    }
+    .moon-thumb {
+      width: 240px; height: 130px; border-radius: 16px; flex-shrink: 0; border: 3px solid #1b1070;
+      background:
+        radial-gradient(circle at 50% 50%, #f6f8ff 0 26%, #9fb0d6 33%, transparent 34%),
+        linear-gradient(180deg, #0b1a50, #1d2f80 60%, #0a1238);
+    }
+    .event-info h2 { font-size: 2.2rem; font-weight: 800; color: #1c0f66; margin: 0 0 8px; }
+    .event-info .date { font-size: 1.5rem; display: flex; align-items: center; gap: 12px; color: #1c0f66; }
+    .event-info .date i { color: #5a1fd6; font-size: 1.8rem; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 767px) {
+      .brand-text { font-size: 1.6rem; } .brand-icon { width: 48px; height: 48px; font-size: 1.7rem; }
+      .avatar { width: 50px; height: 50px; font-size: 1.7rem; }
+      .hero h1 { font-size: 2.1rem; } .hero p { font-size: 1.1rem; }
+      .telescope { font-size: 4rem; } .planet { width: 56px; height: 56px; }
+      .events-head { font-size: 1.15rem; padding: 12px 24px 12px 16px; border-radius: 24px 30px 30px 0; }
+      .events-head i { font-size: 1.4rem; }
+      .btn-explore { position: static; display: block; margin: 12px 16px 0; text-align: center; }
+      .moon-thumb { width: 100%; }
+      .event-info h2 { font-size: 1.6rem; } .event-info .date { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <a href="#" class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-text">SPJS<span>Logic</span></div>
+      </a>
+      <div class="dropdown">
+        <button class="avatar" data-bs-toggle="dropdown" aria-label="Profile menu"><i class="bi bi-person-fill"></i></button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+          <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="#"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <span class="spark" style="left:3%; top:18%">✦</span>
+      <span class="spark" style="left:30%; bottom:22%; font-size:1.4rem">✦</span>
+      <span class="spark" style="right:20%; top:10%; font-size:1.4rem">✦</span>
+      <span class="spark" style="right:30%; bottom:14%">✦</span>
+      <div class="telescope">🔭</div>
+      <h1>Welcome to <span class="grad">SPJSLogic!</span></h1>
+      <p>Explore the wonders of the Universe</p>
+      <div class="hero-swoosh"></div>
+      <div class="planet"></div>
+      <div class="cloud l"></div>
+      <div class="cloud r"></div>
+    </section>
+
+    <!-- Upcoming events -->
+    <section class="events-card">
+      <div class="events-head"><i class="bi bi-megaphone-fill"></i> Upcoming Astronomy Events</div>
+      <a href="#" class="btn btn-explore">Explore Events <i class="bi bi-arrow-right"></i></a>
+
+      <div class="event-body">
+        <div class="moon-thumb" role="img" aria-label="Full Moon"></div>
+        <div class="event-info">
+          <h2>Wolf Moon</h2>
+          <div class="date"><i class="bi bi-calendar3"></i> 22 Jan 2027 • 08:17 PM</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
