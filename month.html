@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPJSLogic – Select Month</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif; color: #fff; overflow-x: hidden;
+      background:
+        radial-gradient(circle at 0% 100%, rgba(170,110,255,.55), transparent 32%),
+        radial-gradient(circle at 100% 100%, rgba(170,110,255,.55), transparent 32%),
+        radial-gradient(circle at 50% 40%, #10125a, #050830 75%);
+    }
+    .stars, .stars::after {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 30px 40px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 150px 110px, #9fe9ff, transparent),
+        radial-gradient(2px 2px at 260px 190px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 340px 70px, #ffd98a, transparent),
+        radial-gradient(1px 1px at 80px 220px, #fff, transparent);
+      background-size: 360px 260px; animation: twinkle 4s ease-in-out infinite alternate;
+    }
+    .stars::after { background-size: 280px 320px; animation-duration: 6s; opacity: .7; }
+    @keyframes twinkle { from { opacity: .35; } to { opacity: 1; } }
+
+    .page { position: relative; z-index: 1; min-height: 100vh; padding: 24px 20px 50px; }
+
+    /* Heading */
+    .title-bar {
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      width: fit-content; max-width: 100%; margin: 0 auto 36px; padding: 10px 56px; border-radius: 50px;
+      border: 2.5px solid #4aa8ff; background: linear-gradient(90deg, #1a1a8a, #2a1fb0 50%, #1a1a8a);
+      box-shadow: 0 0 28px rgba(74,168,255,.8), inset 0 0 20px rgba(110,160,255,.4);
+    }
+    .title-bar i { font-size: 3rem; color: #35d0f5; text-shadow: 0 0 12px #35d0f5; }
+    .title-bar h1 { margin: 0; font-size: 3rem; font-weight: 800; }
+    .title-bar h1 span { color: #35d0f5; }
+
+    /* Month buttons */
+    .month-btn {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 14px;
+      padding: 18px 12px; border-radius: 40px; font-size: 2rem; font-weight: 700; color: #1a1060;
+      border: 3px solid #4aa8ff; cursor: pointer;
+      background: linear-gradient(180deg, #f1eaff, #cdbcff 60%, #b9a2f5);
+      box-shadow: 0 0 20px rgba(74,168,255,.65), inset 0 3px 8px rgba(255,255,255,.7);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .month-btn .emoji { font-size: 2.6rem; line-height: 1; }
+    .month-btn:hover { transform: translateY(-4px) scale(1.02); }
+    .month-btn:focus-visible { outline: 3px solid #ffd84d; outline-offset: 3px; }
+    .month-btn.selected {
+      border-color: #ff6bd6; color: #4a0f80;
+      background: linear-gradient(180deg, #ffe2fa, #e7a8ff 60%, #c77cf0);
+      box-shadow: 0 0 30px rgba(255,107,214,.95), inset 0 3px 8px rgba(255,255,255,.8);
+      transform: scale(1.05);
+    }
+
+    /* View Events button */
+    .btn-view {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+      min-width: 440px; padding: 14px 50px; font-size: 2.2rem; font-weight: 800; color: #fff; border-radius: 50px;
+      border: 2.5px solid rgba(255,255,255,.55); background: linear-gradient(90deg, #4a1fd0, #a43bff 60%, #d44bff);
+      box-shadow: 0 0 30px rgba(180,80,255,.85); transition: transform .2s;
+    }
+    .btn-view::before {
+      content: ""; position: absolute; left: -44px; right: -44px; top: 50%; height: 44px; transform: translateY(-50%);
+      border: 2px solid #ffb43c; border-radius: 50%; opacity: .85; pointer-events: none;
+    }
+    .btn-view:hover { color: #fff; transform: scale(1.04); }
+    .rocket { font-size: 2.6rem; }
+    #hint { min-height: 24px; color: #ffd84d; font-weight: 600; }
+
+    /* Decorations */
+    .deco { position: fixed; z-index: 0; pointer-events: none; }
+    .saturn { left: 40px; top: 40px; width: 110px; height: 110px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffc27a, #e0603a 60%, #8a2a1a); box-shadow: 0 0 24px rgba(255,130,80,.6); }
+    .saturn::after { content: ""; position: absolute; left: -45%; right: -45%; top: 36%; height: 30%;
+      border: 5px solid #ff9ab8; border-radius: 50%; transform: rotate(-18deg); }
+    .earth { right: 30px; top: 20px; width: 190px; height: 190px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #8ab8ff, #2f6fd0 40%, #1a3f9a 70%, #0a1a5a);
+      box-shadow: 0 0 40px rgba(80,160,255,.8); }
+    .earth::before { content: ""; position: absolute; inset: 22% 18% 28% 30%; border-radius: 40% 60% 50% 50%; background: #3f9a4a; opacity: .85; }
+    .astro { left: 10px; bottom: 8px; font-size: 6rem; filter: drop-shadow(0 0 14px rgba(180,160,255,.7)); }
+    .scope { right: 20px; bottom: 6px; font-size: 5.5rem; filter: drop-shadow(0 0 12px rgba(160,140,255,.7)); }
+    .spark { color: #ffd84d; text-shadow: 0 0 10px #ffd84d; font-size: 2rem; }
+
+    @media (max-width: 991px) {
+      .title-bar { padding: 8px 28px; } .title-bar h1 { font-size: 2rem; } .title-bar i { font-size: 2rem; }
+      .month-btn { font-size: 1.4rem; padding: 14px 8px; } .month-btn .emoji { font-size: 1.8rem; }
+      .saturn, .earth, .astro, .scope { display: none; }
+    }
+    @media (max-width: 575px) {
+      .btn-view { min-width: 0; width: 100%; font-size: 1.5rem; padding: 12px 20px; }
+      .btn-view::before { display: none; }
+      .rocket { font-size: 1.8rem; }
+      .month-btn { font-size: 1.15rem; gap: 8px; } .month-btn .emoji { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <div class="deco saturn"></div>
+  <div class="deco earth"></div>
+  <div class="deco astro">🧑‍🚀</div>
+  <div class="deco scope">🔭</div>
+
+  <div class="page">
+    <div class="container-xl">
+
+      <!-- Heading -->
+      <div class="title-bar">
+        <i class="bi bi-calendar3"></i>
+        <h1>Select <span>Month</span></h1>
+      </div>
+
+      <!-- Months -->
+      <div class="row g-3 g-md-4 justify-content-center" id="monthGrid">
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="1"><span>January</span><span class="emoji">😊</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="2"><span>February</span><span class="emoji">❤️</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="3"><span>March</span><span class="emoji">🍀</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="4"><span>April</span><span class="emoji">🌸</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="5"><span>May</span><span class="emoji">🌻</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="6"><span>June</span><span class="emoji">☀️</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="7"><span>July</span><span class="emoji">🍉</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="8"><span>August</span><span class="emoji">🏖️</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="9"><span>September</span><span class="emoji">🍁</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="10"><span>October</span><span class="emoji">🎃</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="11"><span>November</span><span class="emoji">☕</span></button></div>
+        <div class="col-6 col-lg-3"><button class="month-btn" data-month="12"><span>December</span><span class="emoji">🎄</span></button></div>
+      </div>
+
+      <!-- View Events -->
+      <div class="text-center mt-5">
+        <a href="#" id="viewBtn" class="btn btn-view"><span class="rocket">🚀</span> View Events <i class="bi bi-arrow-right"></i></a>
+        <div id="hint" class="mt-3"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const buttons = document.querySelectorAll('.month-btn');
+    const viewBtn = document.getElementById('viewBtn');
+    const hint = document.getElementById('hint');
+    let selectedMonth = null;
+
+    // Year comes from the Select Year page (months.html?year=2027); defaults to 2027
+    const year = new URLSearchParams(window.location.search).get('year') || '2027';
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.classList.remove('selected'); });
+        btn.classList.add('selected');
+        selectedMonth = btn.dataset.month;
+        hint.textContent = '';
+      });
+    });
+
+    viewBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (!selectedMonth) {
+        hint.textContent = 'Please select a month first.';
+        return;
+      }
+      // Change to your real events page
+      window.location.href = 'events.html?year=' + year + '&month=' + selectedMonth;
+    });
+  </script>
+</body>
+</html>
